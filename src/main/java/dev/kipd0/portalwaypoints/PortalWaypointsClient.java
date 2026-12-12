@@ -3,13 +3,13 @@ package dev.kipd0.portalwaypoints;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
@@ -27,7 +27,7 @@ public final class PortalWaypointsClient implements ClientModInitializer {
                 Identifier.fromNamespaceAndPath(MOD_ID, "general")
         );
 
-        openKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.portalwaypoints.open",
                 InputConstants.Type.KEYSYM,
                 InputConstants.KEY_U,
@@ -36,7 +36,7 @@ public final class PortalWaypointsClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openKey.consumeClick()) {
-                client.setScreen(new WaypointScreen());
+                client.gui.setScreen(new WaypointScreen());
             }
         });
 
@@ -47,9 +47,9 @@ public final class PortalWaypointsClient implements ClientModInitializer {
         );
     }
 
-    private static void renderHud(GuiGraphics graphics, DeltaTracker deltaTracker) {
+    private static void renderHud(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft client = Minecraft.getInstance();
-        if (client.player == null || client.level == null || client.screen != null) {
+        if (client.player == null || client.level == null || client.gui.screen() != null) {
             return;
         }
 
@@ -86,13 +86,13 @@ public final class PortalWaypointsClient implements ClientModInitializer {
         int right = centerX + boxWidth / 2;
 
         graphics.fill(left, 6, right, distance <= 4 ? 51 : 42, 0x90000000);
-        graphics.drawCenteredString(client.font, Component.literal(line1), centerX, 10, 0xFFFFFFFF);
-        graphics.drawCenteredString(client.font, Component.literal(line2), centerX, 21, 0xFFE0E0E0);
-        graphics.drawCenteredString(client.font, Component.literal(line3), centerX, 32, 0xFFFFD966);
+        graphics.centeredText(client.font, Component.literal(line1), centerX, 10, 0xFFFFFFFF);
+        graphics.centeredText(client.font, Component.literal(line2), centerX, 21, 0xFFE0E0E0);
+        graphics.centeredText(client.font, Component.literal(line3), centerX, 32, 0xFFFFD966);
 
         if (distance <= 4) {
             String reached = "WAYPOINT REACHED";
-            graphics.drawCenteredString(client.font, Component.literal(reached), centerX, 43, 0xFF55FF55);
+            graphics.centeredText(client.font, Component.literal(reached), centerX, 43, 0xFF55FF55);
         }
     }
 

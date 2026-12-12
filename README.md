@@ -1,6 +1,6 @@
 # Portal Waypoints
 
-Client-side Fabric 1.21.11 waypoint helper for Nether travel.
+Client-side Fabric 26.2 waypoint helper for Nether travel.
 
 ## Features
 
@@ -12,7 +12,7 @@ Client-side Fabric 1.21.11 waypoint helper for Nether travel.
 - Uses the normal 8:1 Overworld/Nether coordinate conversion.
 - Shows an on-screen direction arrow, waypoint name, target coordinates, and distance.
 - Automatically shows the Overworld target while in the Overworld and the converted Nether target while in the Nether.
-- Shows **BUILD PORTAL HERE** when within 4 blocks of the Nether target.
+- Shows **WAYPOINT REACHED** when within 4 blocks of the target.
 - Saved waypoints are stored in `config/portalwaypoints.json`.
 - Client-side only; the server does not need the mod.
 
@@ -24,11 +24,11 @@ Create the files in this repository using the same paths as this project. The wo
 
 Then push/commit the files. Open **Actions > Build**, run the workflow if needed, and download the `portal-waypoints` artifact from the completed run.
 
-The compiled mod JAR will be inside the artifact. Put it in your Fabric 1.21.11 `mods` folder together with Fabric API.
+The compiled mod JAR will be inside the artifact. Put it in your Fabric 26.2 `mods` folder together with Fabric API.
 
 ## Toolchain
 
-- Minecraft 1.21.11
-- Fabric Loader 0.18.4
-- Fabric API 0.141.4+1.21.11
-- Java 21
+- Minecraft 26.2
+- Fabric Loader 0.20.1
+- Fabric API 0.161.1+26.2
+- Java 25

@@ -1,10 +1,12 @@
 package dev.kipd0.portalwaypoints;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.StringUtil;
 
 import java.util.List;
 
@@ -73,11 +75,7 @@ public final class WaypointScreen extends Screen {
     }
 
     private EditBox coordinateBox(int x, int y, int width, String label) {
-        EditBox box = new EditBox(this.font, x, y, width, 20, Component.literal(label));
-        box.setMaxLength(12);
-        box.setFilter(value -> value.matches("-?\\d*"));
-        addRenderableWidget(box);
-        return box;
+        return addRenderableWidget(new CoordinateEditBox(this.font, x, y, width, Component.literal(label)));
     }
 
     private void syncFromOverworld() {
@@ -210,22 +208,21 @@ public final class WaypointScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        renderBackground(graphics, mouseX, mouseY, delta);
-        super.render(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
 
         int centerX = this.width / 2;
-        graphics.drawCenteredString(this.font, this.title, centerX, 12, 0xFFFFFFFF);
+        graphics.centeredText(this.font, this.title, centerX, 12, 0xFFFFFFFF);
 
         if (editorOpen) {
-            graphics.drawString(this.font, "Name", centerX - 96, 52, 0xFFBFBFBF);
-            graphics.drawString(this.font, "Overworld X", centerX - 96, 88, 0xFFFFFFFF);
-            graphics.drawString(this.font, "Overworld Z", centerX + 4, 88, 0xFFFFFFFF);
-            graphics.drawString(this.font, "Nether X", centerX - 96, 122, 0xFFAA77FF);
-            graphics.drawString(this.font, "Nether Z", centerX + 4, 122, 0xFFAA77FF);
+            graphics.text(this.font, "Name", centerX - 96, 52, 0xFFBFBFBF);
+            graphics.text(this.font, "Overworld X", centerX - 96, 88, 0xFFFFFFFF);
+            graphics.text(this.font, "Overworld Z", centerX + 4, 88, 0xFFFFFFFF);
+            graphics.text(this.font, "Nether X", centerX - 96, 122, 0xFFAA77FF);
+            graphics.text(this.font, "Nether Z", centerX + 4, 122, 0xFFAA77FF);
 
             if (!errorMessage.isEmpty()) {
-                graphics.drawString(this.font, errorMessage, centerX - 96, 156, 0xFFFF5555);
+                graphics.text(this.font, errorMessage, centerX - 96, 156, 0xFFFF5555);
             }
         }
 
@@ -234,10 +231,10 @@ public final class WaypointScreen extends Screen {
         }
     }
 
-    private void drawSavedWaypointText(GuiGraphics graphics, int centerX, int listTop) {
+    private void drawSavedWaypointText(GuiGraphicsExtractor graphics, int centerX, int listTop) {
         List<Waypoint> waypoints = WaypointStore.getWaypoints();
         if (waypoints.isEmpty()) {
-            graphics.drawCenteredString(this.font, Component.literal("No saved waypoints"), centerX, listTop + 6, 0xFFAAAAAA);
+            graphics.centeredText(this.font, Component.literal("No saved waypoints"), centerX, listTop + 6, 0xFFAAAAAA);
             return;
         }
 
@@ -253,13 +250,13 @@ public final class WaypointScreen extends Screen {
             String coords = "OW " + waypoint.overworldX + ", " + waypoint.overworldZ
                     + "  |  N " + waypoint.netherX() + ", " + waypoint.netherZ();
 
-            graphics.drawString(this.font, name, centerX - 150, rowY + 1, nameColor);
-            graphics.drawString(this.font, coords, centerX - 150, rowY + 11, 0xFFAAAAAA);
+            graphics.text(this.font, name, centerX - 150, rowY + 1, nameColor);
+            graphics.text(this.font, coords, centerX - 150, rowY + 11, 0xFFAAAAAA);
         }
 
         int maxPage = Math.max(0, (waypoints.size() - 1) / ROWS_PER_PAGE);
         if (maxPage > 0) {
-            graphics.drawCenteredString(this.font,
+            graphics.centeredText(this.font,
                     Component.literal((page + 1) + " / " + (maxPage + 1)),
                     centerX,
                     listTop + ROWS_PER_PAGE * 27 + 8,
@@ -270,5 +267,35 @@ public final class WaypointScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+    private static final class CoordinateEditBox extends EditBox {
+        private static final int MAX_LENGTH = 12;
+        // EditBox exposes the selection setter but no getter for its anchor.
+        private int selectionEnd;
+
+        private CoordinateEditBox(Font font, int x, int y, int width, Component label) {
+            super(font, x, y, width, 20, label);
+            setMaxLength(MAX_LENGTH);
+        }
+
+        @Override
+        public void setHighlightPos(int position) {
+            super.setHighlightPos(position);
+            selectionEnd = Math.clamp(position, 0, getValue().length());
+        }
+
+        @Override
+        public void insertText(String text) {
+            String value = getValue();
+            int start = Math.min(getCursorPosition(), selectionEnd);
+            int end = Math.max(getCursorPosition(), selectionEnd);
+            String insertion = StringUtil.filterText(text);
+            int length = Math.min(insertion.length(), MAX_LENGTH - (value.length() - (end - start)));
+            String candidate = value.substring(0, start) + insertion.substring(0, length) + value.substring(end);
+
+            if (candidate.matches("-?\\d*")) {
+                super.insertText(insertion);
+            }
+        }
     }
 }
