@@ -1,6 +1,6 @@
 # Portal Waypoints
 
-Client-side Fabric 26.2 waypoint helper for Nether travel.
+Client-side Fabric 26.3 waypoint helper for Nether travel.
 
 ## Features
 
@@ -24,11 +24,11 @@ Create the files in this repository using the same paths as this project. The wo
 
 Then push/commit the files. Open **Actions > Build**, run the workflow if needed, and download the `portal-waypoints` artifact from the completed run.
 
-The compiled mod JAR will be inside the artifact. Put it in your Fabric 26.2 `mods` folder together with Fabric API.
+The compiled mod JAR will be inside the artifact. Put it in your Fabric 26.3 `mods` folder together with Fabric API.
 
 ## Toolchain
 
-- Minecraft 26.2
+- Minecraft 26.3
 - Fabric Loader 0.20.1
-- Fabric API 0.161.1+26.2
+- Fabric API 0.169.0+26.3
 - Java 25

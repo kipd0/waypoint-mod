@@ -29,7 +29,7 @@ public final class PortalWaypointsClient implements ClientModInitializer {
 
         openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.portalwaypoints.open",
-                InputConstants.Type.KEYSYM,
+                InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_U,
                 category
         ));
