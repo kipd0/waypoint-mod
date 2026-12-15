@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "beacontrail",
+  "version": "1.2.0+mc@GAME@",
+  "name": "Beacon Trail",
+  "description": "Add and remove waypoints by coordinates with automatic Overworld and Nether conversion.",
+  "environment": "client",
+  "entrypoints": { "client": [ "dev.beacontrail.BeaconTrail" ] },
+  "depends": {
+    "minecraft": "=@GAME@",
+    "java": ">=@JAVA@",
+    "fabricloader": ">=0.19.3",
+    "fabric-api": ">=@API@"
+  }
+}
